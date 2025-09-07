@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Ваша скорость вязания по планетам</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-bg: #0a0e1a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a7b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            --glow: 0 0 30px rgba(102, 126, 234, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(75, 175, 254, 0.1) 0%, transparent 50%);
+            z-index: -2;
+        }
+
+        /* Мерцающие частицы */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: #ffd700;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { 
+                opacity: 0; 
+                transform: scale(0.5);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: 30px;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+        }
+
+        .question-counter {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: rgba(102, 126, 234, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 24px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .answer-btn:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .answer-btn:hover::before {
+            left: 0;
+            opacity: 0.1;
+        }
+
+        .answer-btn.selected {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: white;
+            box-shadow: var(--glow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        .next-btn {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 16px;
+            padding: 16px 32px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            opacity: 0.5;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+
+        .next-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .planet-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .planet-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .planet-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .characteristics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .characteristic {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .characteristic-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .characteristic-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .characteristic-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .restart-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .main-card {
+                padding: 30px 20px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            .characteristics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-magic"></i>
+                Планетарная скорость вязания
+            </div>
+            <div class="subtitle">Откройте свой космический темп творчества</div>
+        </div>
+
+        <div class="main-card">
+            <div id="quiz-content">
+                <div class="question-counter">
+                    <i class="fas fa-star"></i>
+                    <span id="current-question">1</span> из <span id="total-questions">7</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+
+                <div class="question" id="question-text"></div>
+                
+                <div class="answers" id="answers"></div>
+                
+                <button class="next-btn" id="next-btn">
+                    <span>Далее</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="result" id="result">
+                <div class="planet-icon" id="planet-icon"></div>
+                <div class="planet-name" id="planet-name"></div>
+                <div class="planet-description" id="planet-description"></div>
+                
+                <div class="characteristics" id="characteristics"></div>
+                
+                <button class="restart-btn" onclick="restartQuiz()">
+                    <i class="fas fa-redo"></i>
+                    Пройти тест заново
+                </button>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <i class="fas fa-copyright"></i> Вязать здорово | Магия узора | 2025
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "В какое время дня вы наиболее продуктивны в вязании?",
+                answers: [
+                    { text: "Рано утром, с первыми лучами солнца", planet: "mercury" },
+                    { text: "Днём, когда энергия на пике", planet: "sun" },
+                    { text: "Вечером, в спокойной обстановке", planet: "moon" },
+                    { text: "Ночью, когда все спят", planet: "neptune" }
+                ]
+            },
+            {
+                text: "Какой тип проектов вы предпочитаете?",
+                answers: [
+                    { text: "Быстрые, простые вещи за один вечер", planet: "mercury" },
+                    { text: "Масштабные проекты, требующие недели работы", planet: "saturn" },
+                    { text: "Творческие эксперименты с новыми узорами", planet: "jupiter" },
+                    { text: "Практичные вещи для ежедневного использования", planet: "mars" }
+                ]
+            },
+            {
+                text: "Как вы реагируете на ошибки в вязании?",
+                answers: [
+                    { text: "Немедленно распускаю и переделываю", planet: "mars" },
+                    { text: "Анализирую причину и исправляю методично", planet: "saturn" },
+                    { text: "Превращаю ошибку в новый элемент дизайна", planet: "jupiter" },
+                    { text: "Расстраиваюсь и откладываю проект", planet: "neptune" }
+                ]
+            },
+            {
+                text: "Какой темп вязания вам больше подходит?",
+                answers: [
+                    { text: "Очень быстрый, почти автоматический", planet: "mercury" },
+                    { text: "Ровный и стабильный", planet: "sun" },
+                    { text: "Периодами: то быстро, то медленно", planet: "moon" },
+                    { text: "Медленный и вдумчивый", planet: "saturn" }
+                ]
+            },
+            {
+                text: "Что вас больше всего мотивирует в процессе вязания?",
+                answers: [
+                    { text: "Быстрый результат и завершение проекта", planet: "mars" },
+                    { text: "Процесс медитации и релаксации", planet: "neptune" },
+                    { text: "Изучение новых техник", planet: "mercury" },
+                    { text: "Создание красивых, совершенных изделий", planet: "venus" }
+                ]
+            },
+            {
+                text: "Как вы планируете свои вязальные проекты?",
+                answers: [
+                    { text: "Тщательно продумываю каждую деталь заранее", planet: "saturn" },
+                    { text: "Имею общее представление, детали решаю по ходу", planet: "jupiter" },
+                    { text: "Начинаю спонтанно, по настроению", planet: "moon" },
+                    { text: "Следую четким схемам и инструкциям", planet: "mercury" }
+                ]
+            },
+            {
+                text: "Что для вас важнее в готовом изделии?",
+                answers: [
+                    { text: "Практичность и функциональность", planet: "mars" },
+                    { text: "Красота и эстетика", planet: "venus" },
+                    { text: "Оригинальность и уникальность", planet: "jupiter" },
+                    { text: "Качество исполнения и долговечность", planet: "saturn" }
+                ]
+            }
+        ];
+
+        const planets = {
+            mercury: {
+                name: "Меркурий - Скоростной Вязальщик",
+                icon: "fas fa-bolt",
+                description: "Вы обладаете невероятной скоростью и ловкостью рук. Ваши пальцы летают по спицам как молния, а проекты завершаются с поразительной быстротой. Вы мастер коротких проектов и быстрых решений.",
+                characteristics: [
+                    { icon: "fas fa-tachometer-alt", title: "Скорость", value: "Молниеносная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "1-3 дня" },
+                    { icon: "fas fa-brain", title: "Стиль", value: "Интуитивный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Быстрые результаты" }
+                ]
+            },
+            sun: {
+                name: "Солнце - Стабильный Мастер",
+                icon: "fas fa-sun",
+                description: "Вы излучаете уверенность и стабильность в каждой петле. Ваш темп ровный и постоянный, как движение солнца по небу. Вы создаете качественные изделия, которые служат годами.",
+                characteristics: [
+                    { icon: "fas fa-balance-scale", title: "Скорость", value: "Стабильная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "1-2 недели" },
+                    { icon: "fas fa-crown", title: "Стиль", value: "Уверенный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Надежность" }
+                ]
+            },
+            moon: {
+                name: "Луна - Интуитивный Творец",
+                icon: "fas fa-moon",
+                description: "Ваш ритм вязания меняется как лунные фазы. Иногда вы работаете с невероятным вдохновением, иногда предпочитаете медленное, медитативное творчество. Ваша интуиция помогает создавать уникальные изделия.",
+                characteristics: [
+                    { icon: "fas fa-water", title: "Скорость", value: "Переменная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "По настроению" },
+                    { icon: "fas fa-heart", title: "Стиль", value: "Интуитивный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Творческий подход" }
+                ]
+            },
+            mars: {
+                name: "Марс - Целеустремленный Воин",
+                icon: "fas fa-fire",
+                description: "Вы подходите к вязанию как к битве, которую обязательно нужно выиграть. Ваша энергия и решимость помогают преодолевать любые сложности. Вы не останавливаетесь, пока проект не будет завершен.",
+                characteristics: [
+                    { icon: "fas fa-rocket", title: "Скорость", value: "Энергичная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "3-7 дней" },
+                    { icon: "fas fa-shield", title: "Стиль", value: "Решительный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Настойчивость" }
+                ]
+            },
+            venus: {
+                name: "Венера - Эстет Красоты",
+                icon: "fas fa-heart",
+                description: "Для вас вязание - это искусство. Каждая петля должна быть совершенной, каждый цвет гармонично подобранным. Вы создаете не просто одежду, а произведения искусства, которыми можно любоваться.",
+                characteristics: [
+                    { icon: "fas fa-gem", title: "Скорость", value: "Изящная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "2-4 недели" },
+                    { icon: "fas fa-palette", title: "Стиль", value: "Художественный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Эстетика" }
+                ]
+            },
+            jupiter: {
+                name: "Юпитер - Великий Экспериментатор",
+                icon: "fas fa-globe",
+                description: "Вы не боитесь больших проектов и смелых экспериментов. Ваш масштаб мышления впечатляет - вы легко берётесь за сложные схемы и создаёте грандиозные изделия. Каждый новый проект для вас - открытие.",
+                characteristics: [
+                    { icon: "fas fa-expand", title: "Скорость", value: "Масштабная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "1-3 месяца" },
+                    { icon: "fas fa-magic", title: "Стиль", value: "Экспериментальный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Амбициозность" }
+                ]
+            },
+            saturn: {
+                name: "Сатурн - Мудрый Перфекционист",
+                icon: "fas fa-mountain",
+                description: "Вы воплощение терпения и мастерства. Каждый стежок продуман, каждая деталь отточена до совершенства. Ваши изделия становятся семейными реликвиями, передающимися из поколения в поколение.",
+                characteristics: [
+                    { icon: "fas fa-compass", title: "Скорость", value: "Методичная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "3-6 месяцев" },
+                    { icon: "fas fa-graduation-cap", title: "Стиль", value: "Мастерский" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Совершенство" }
+                ]
+            },
+            neptune: {
+                name: "Нептун - Мечтательный Медитатор",
+                icon: "fas fa-cloud",
+                description: "Вязание для вас - это медитация и погружение в другой мир. Вы создаёте в своём темпе, часто отвлекаясь на мечты и фантазии. Ваши изделия пропитаны особой энергетикой спокойствия и гармонии.",
+                characteristics: [
+                    { icon: "fas fa-om", title: "Скорость", value: "Медитативная" },
+                    { icon: "fas fa-clock", title: "Время проекта", value: "Без спешки" },
+                    { icon: "fas fa-dove", title: "Стиль", value: "Спокойный" },
+                    { icon: "fas fa-star", title: "Сильная сторона", value: "Гармония" }
+                ]
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = {};
+        let planetScores = {};
+
+        // Инициализация планетарных очков
+        Object.keys(planets).forEach(planet => {
+            planetScores[planet] = 0;
+        });
+
+        // Создание мерцающих частиц
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 150; // Много частиц для красивого эффекта
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Случайные размеры (от 1px до 4px)
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Случайное положение
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Случайная задержка анимации
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                
+                // Случайная продолжительность анимации (от 1.5 до 3 секунд)
+                particle.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function initQuiz() {
+            createParticles();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResult();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            document.getElementById('total-questions').textContent = questions.length;
+            document.getElementById('question-text').textContent = question.text;
+            
+            const answersContainer = document.getElementById('answers');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const answerBtn = document.createElement('button');
+                answerBtn.className = 'answer-btn';
+                answerBtn.textContent = answer.text;
+                answerBtn.onclick = () => selectAnswer(index, answer.planet);
+                answersContainer.appendChild(answerBtn);
+            });
+            
+            updateProgress();
+            
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.remove('active');
+        }
+
+        function selectAnswer(answerIndex, planet) {
+            // Убираем выделение с предыдущих ответов
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Выделяем выбранный ответ
+            document.querySelectorAll('.answer-btn')[answerIndex].classList.add('selected');
+            
+            // Сохраняем ответ
+            answers[currentQuestion] = planet;
+            planetScores[planet] = (planetScores[planet] || 0) + 1;
+            
+            // Активируем кнопку "Далее"
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.add('active');
+            nextBtn.onclick = nextQuestion;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Находим планету с максимальным количеством очков
+            let maxScore = 0;
+            let resultPlanet = 'sun';
+            
+            Object.entries(planetScores).forEach(([planet, score]) => {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultPlanet = planet;
+                }
+            });
+            
+            const planet = planets[resultPlanet];
+            
+            // Скрываем квиз и показываем результат
+            document.getElementById('quiz-content').style.display = 'none';
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.add('show');
+            
+            // Заполняем данные результата
+            document.getElementById('planet-icon').innerHTML = `<i class="${planet.icon}"></i>`;
+            document.getElementById('planet-name').textContent = planet.name;
+            document.getElementById('planet-description').textContent = planet.description;
+            
+            // Заполняем характеристики
+            const characteristicsContainer = document.getElementById('characteristics');
+            characteristicsContainer.innerHTML = '';
+            
+            planet.characteristics.forEach(char => {
+                const charDiv = document.createElement('div');
+                charDiv.className = 'characteristic';
+                charDiv.innerHTML = `
+                    <div class="characteristic-icon"><i class="${char.icon}"></i></div>
+                    <div class="characteristic-title">${char.title}</div>
+                    <div class="characteristic-value">${char.value}</div>
+                `;
+                characteristicsContainer.appendChild(charDiv);
+            });
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            Object.keys(planets).forEach(planet => {
+                planetScores[planet] = 0;
+            });
+            
+            document.getElementById('quiz-content').style.display = 'block';
+            document.getElementById('result').classList.remove('show');
+            
+            showQuestion();
+        }
+
+        // Запуск квиза
+        initQuiz();
+    </script>
+</body>
+</html>
